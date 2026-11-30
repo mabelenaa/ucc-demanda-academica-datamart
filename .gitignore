@@ -1,0 +1,57 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Editores de código
+.vscode/
+.idea/
+.vs/
+
+# Credenciales y variables de entorno
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*.pem
+*.key
+*.pfx
+
+# Archivos y respaldos de SQL Server
+*.bak
+*.trn
+*.mdf
+*.ndf
+*.ldf
+*.bacpac
+
+# Datos institucionales
+*.csv
+*.xlsx
+*.xls
+*.parquet
+data/
+
+# Documentos y evidencias
+*.pdf
+*.docx
+*.pptx
+evidence/
+
+# Archivos temporales y logs
+*.log
+*.tmp
+*.swp
+__pycache__/
+*.pyc
+
+# Configuración local de Apache Superset
+superset/config/superset_config.py
+superset_home/
+*.db
+*.sqlite
+*.sqlite3
+
+# Configuración local de Docker
+docker-compose.override.yml
+volumes/
