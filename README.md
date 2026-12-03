@@ -1,70 +1,53 @@
-# Data Mart - Demanda Académica UCC
+# Data Mart de demanda académica — UCC, Sede Managua (turno diurno)
 
-## Descripción
+Implementación del Data Mart para estimar la demanda académica potencial y proyectada y
+planificar grupos y cupos del turno diurno.
 
-Data Mart para la estimación de demanda académica
-y planificación de grupos y cupos del turno diurno
-en la Universidad de Ciencias Comerciales (UCC),
-Sede Managua.
+- **Motor:** Microsoft SQL Server 2016 (nivel de compatibilidad 130).
+- **Base:** `DM_DemandaAcademica` (esquemas `dw`, `etl` y `bi`).
+- **Fuente:** SIAGES, base `REGISTRO`, **solo lectura**.
+- **Visualización:** Apache Superset, conectado solo a las vistas `bi`.
 
-La solución integra información académica procedente
-del sistema SIAGES mediante procesos ETL, un modelo
-dimensional y componentes analíticos que apoyan la
-planificación académica institucional.
+## Directorios
 
-## Tecnologías utilizadas
+| Directorio | Descripción | Contenido |
+|---|---|---|
+| `database/` | Esquemas, tablas, vistas, procedimientos, funciones e índices | `100_Estructura_Base.sql`: esquemas, dimensiones, matrícula histórica y bitácora |
+| `etl/` | Extracción, transformación, carga y orquestación | `110_Carga_Dimensiones.sql`, `120_Matricula_Historica.sql`, `500_Orquestacion_Calculo.sql` |
+| `models/` | Estimación de demanda y planificación académica | `310_ReglasAcademicas_v5.sql` (demanda potencial y distribución), `320_EvaluacionPronosticos_Referencia_v1.sql` (demanda proyectada), `322_Planificacion_DosCapas_v3.sql` (medida para planificar, cupos, reserva y grupos) |
+| `automation/` | SQL Server Agent | Trabajos programados (ver `PENDIENTE_exportar.md`) |
+| `superset/` | Configuraciones, datasets y tableros | `327_Vista_Planificacion_Carrera_v1.sql` y exportaciones (ver `PENDIENTE_exportar.md`) |
+| `tests/` | Pruebas y validación técnica | 321, 323, 325, 326 y 328 (ver `tests/README.md`) |
+| `deployment/` | Instalación y despliegue | `000_Instalacion.sql` (modo SQLCMD) y `900_Reversion_v3.sql` |
 
-- Microsoft SQL Server Enterprise 2016
-- Transact-SQL (T-SQL)
-- SQL Server Agent
-- Apache Superset
-- Docker
-- Git y GitHub
+## Instalación
 
-## Componentes funcionales
+Ejecutar `deployment/000_Instalacion.sql` en modo SQLCMD, indicando la ruta del repositorio.
+El script instala los objetos y ejecuta el cálculo en este orden:
 
-- Integración y transformación de datos académicos.
-- Almacenamiento mediante un modelo dimensional.
-- Análisis histórico de matrícula.
-- Estimación de demanda potencial.
-- Estimación de demanda proyectada.
-- Aplicación de reglas de elegibilidad académica.
-- Planificación de grupos y cupos.
-- Visualización de indicadores académicos.
+1. `database/100` → 2. `etl/110` → 3. `etl/120` → 4. `models/310` → 5. `models/320` → 6. `models/322` → 7. `superset/327` → 8. `etl/500`
 
-## Estructura del repositorio
+Resultado esperado del plan 2026-IIIC (escenario `PLAN_FINAL`, período 48): potencial 1 051;
+proyectada 1 972,9; 1 975 cupos (1 024 asignados y 951 de reserva); 136 grupos en 143 asignaturas.
 
-| Directorio | Descripción |
-|------------|-------------|
-| database/ | Esquemas, tablas, vistas, procedimientos, funciones e índices. |
-| etl/ | Procesos de extracción, transformación, carga y orquestación. |
-| models/ | Lógica de estimación de demanda y planificación académica. |
-| automation/ | Automatización mediante SQL Server Agent. |
-| superset/ | Configuraciones, datasets y tableros analíticos. |
-| tests/ | Scripts de pruebas y validación técnica. |
-| deployment/ | Scripts de instalación y despliegue. |
+## Configuración vigente
 
-## Requisitos técnicos
+| Componente | Parámetros |
+|---|---|
+| Demanda potencial | `@Poblacion = 'AUTO'`, `@BloquesProgresion = 1`, `@AlinearBloqueCiclo = 2`, reglas `310.v5` |
+| Demanda proyectada | Ingenuo estacional con tendencia: `y(T−3) × Tot(T−1) / Tot(T−4)` |
+| Medida para planificar | `HIBRIDO_BRECHA`, `@UsarEquivalencias = 2` |
+| Grupos | Por asignatura; mínimo de apertura 3, capacidad 30 |
 
-- SQL Server 2016 o entorno compatible con los scripts.
-- Acceso autorizado a las fuentes de datos académicos.
-- SQL Server Agent para la ejecución programada.
-- Docker para el entorno de Apache Superset.
-- Controlador compatible para la conexión a SQL Server.
+## Reversión
 
-## Seguridad y confidencialidad
+`deployment/900_Reversion_v3.sql` retira los objetos de cálculo (310, 320, 322 y 327) y sus resultados;
+conserva `database/100`. **Es destructivo:** respalde la base y obtenga autorización antes de ejecutarlo.
 
-El repositorio contiene exclusivamente código fuente
-y archivos de configuración técnica autorizados.
+## Consideraciones
 
-No se incluyen datos personales de estudiantes,
-credenciales de acceso, respaldos de bases de datos
-ni registros académicos institucionales.
-
-## Contexto académico
-
-Proyecto de grado de Ingeniería en Sistemas.
-
-Universidad de Ciencias Comerciales (UCC).
-Sede Managua, Nicaragua.
-2026.
+- `dw.DimPeriodo` se cargó una vez con el catálogo de períodos de SIAGES; registre cada período nuevo antes de `etl/500`.
+- `etl/110` inserta asignaturas nuevas sin nombre; la equivalencia por nombre solo se aplica a las que lo tienen.
+- `etl/120` usa los períodos terminados antes del 21/09/2026 (fecha de la copia de SIAGES); actualice esa fecha al renovar la copia.
+- `etl.usp312_CompararV1V2` (en `models/310`) compara con el proceso anterior y no forma parte del cálculo vigente.
+- El calendario asume tres cuatrimestres regulares por año.
