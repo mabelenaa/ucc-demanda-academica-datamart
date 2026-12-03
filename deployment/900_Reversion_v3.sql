@@ -1,7 +1,7 @@
 /* =====================================================================
    900_Reversion_v3.sql   (versión 900.v3, 03/12/2026; antes 319)
-   Retira ÚNICAMENTE los objetos de cálculo creados por 310, 320, 322 y
-   327 (vistas, procedimientos y tablas de resultados v2).
+   Retira ÚNICAMENTE los objetos de cálculo creados por 310, 320, 322,
+   327 y automation/700 (vistas, procedimientos y tablas de resultados v2).
    NO elimina los objetos base de 100 (dimensiones, matrícula histórica,
    bitácora) ni toca SIAGES.
 
@@ -18,6 +18,10 @@ IF OBJECT_ID('bi.vw327_PlanificacionCarrera','V')              IS NOT NULL DROP 
 IF OBJECT_ID('bi.vw322_PlanificacionDosCapas','V')             IS NOT NULL DROP VIEW bi.vw322_PlanificacionDosCapas;
 IF OBJECT_ID('bi.vw311_ResumenEscenario','V')                  IS NOT NULL DROP VIEW bi.vw311_ResumenEscenario;
 IF OBJECT_ID('bi.vw311_PlanificacionEscenarioAsignatura','V')  IS NOT NULL DROP VIEW bi.vw311_PlanificacionEscenarioAsignatura;
+/* Procedimientos de automatización (antes, eliminar el trabajo del Agente: ver automation/710) */
+IF OBJECT_ID('etl.usp702_CerrarPeriodo','P')                  IS NOT NULL DROP PROCEDURE etl.usp702_CerrarPeriodo;
+IF OBJECT_ID('etl.usp701_ActualizarPlanificacion','P')         IS NOT NULL DROP PROCEDURE etl.usp701_ActualizarPlanificacion;
+IF OBJECT_ID('etl.usp700_CargarDimensiones','P')               IS NOT NULL DROP PROCEDURE etl.usp700_CargarDimensiones;
 /* Procedimientos */
 IF OBJECT_ID('etl.usp322_PlanificarDosCapas','P')              IS NOT NULL DROP PROCEDURE etl.usp322_PlanificarDosCapas;
 IF OBJECT_ID('etl.usp312_CompararV1V2','P')                    IS NOT NULL DROP PROCEDURE etl.usp312_CompararV1V2;
